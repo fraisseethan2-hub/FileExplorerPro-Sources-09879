@@ -1,0 +1,82 @@
+name: Build & Package MSI (x64)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-msi:
+    name: Build, test et package MSI x64
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install WiX Toolset v3 (candle/light)
+        shell: pwsh
+        run: |
+          choco install wixtoolset -y
+          if ($LASTEXITCODE -ne 0) { throw "Echec de l'installation de WiX Toolset" }
+          # Ensure candle/light are on the PATH for subsequent steps
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+          $candle = Get-Command candle -ErrorAction SilentlyContinue
+          if (-not $candle) {
+            $candle = Get-ChildItem 'C:\Program Files (x86)' -Filter candle.exe -Recurse -ErrorAction SilentlyContinue |
+              Select-Object -First 1
+            if ($candle) {
+              $candle.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+            } else {
+              throw "candle.exe introuvable apres installation de WiX Toolset"
+            }
+          }
+
+      - name: Configure (CMake)
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release -DFEP_BUILD_UI=ON -DFEP_BUILD_TESTS=ON
+
+      - name: Build (MSVC)
+        run: cmake --build build --config Release
+
+      - name: Tests (CTest)
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Stage installer payload
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installer/files | Out-Null
+          $exe = Get-ChildItem build -Filter FileExplorerPro.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "FileExplorerPro.exe introuvable dans build/" }
+          Copy-Item $exe.FullName installer/files/ -Force
+          $dist = 'dist/FileExplorerPro'
+          New-Item -ItemType Directory -Force "$dist/config" | Out-Null
+          Copy-Item $exe.FullName "$dist/FileExplorerPro.exe" -Force
+          Copy-Item config/settings.json "$dist/config/settings.json" -Force
+          Copy-Item database/schema.sql "$dist/schema.sql" -Force
+          Copy-Item resources "$dist/resources" -Recurse -Force
+
+      - name: Build MSI with WiX v3
+        shell: cmd
+        run: |
+          if not exist build\wix mkdir build\wix
+          candle installer/Product.wxs -out build\wix\
+          light build\wix\Product.wixobj -out FileExplorerPro-Setup-x64.msi
+          if not exist FileExplorerPro-Setup-x64.msi exit /b 1
+
+      - name: Upload binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileExplorerPro-Binaries-x64
+          path: dist/FileExplorerPro/**
+          if-no-files-found: error
+
+      - name: Upload MSI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileExplorerPro-Setup-x64
+          path: FileExplorerPro-Setup-x64.msi
+          if-no-files-found: error

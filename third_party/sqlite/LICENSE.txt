@@ -1,0 +1,6 @@
+SQLite is in the public domain.
+
+The amalgamation was obtained from https://www.sqlite.org/2024/sqlite-amalgamation-3450100.zip
+SQLite copyright and license information: https://www.sqlite.org/copyright.html
+
+SQLite is offered as-is, without warranty. The original SQLite authors retain their respective notices.

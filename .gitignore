@@ -1,0 +1,59 @@
+# ---------------------------------------------------------------------------
+# File Explorer Pro - .gitignore
+# ---------------------------------------------------------------------------
+
+# Sorties de build
+build/
+cmake-build-*/
+out/
+x64/
+Debug/
+Release/
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.lib
+*.exp
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+CTestCostData.txt
+Testing/
+_DartCompilationLog.txt
+CMakeScripts/
+CPackConfig.cmake
+CPackSourceConfig.cmake
+
+# Visual Studio
+.vs/
+.vscode/
+*.sln
+*.suo
+*.user
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
+# WiX / MSI
+*.msi
+*.msm
+*.msp
+*.wixobj
+*.wixpdb
+installer/files/
+build/wix/
+
+# Python / Colab
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.content/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

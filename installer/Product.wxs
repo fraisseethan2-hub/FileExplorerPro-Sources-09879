@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  File Explorer Pro - installateur WiX Toolset v3 (x64, par machine)
+
+  Build (depuis la racine du depot) :
+    1. compiler le projet en Release x64 (cible CMake FileExplorerPro)
+    2. copier l'executable dans installer\files\
+    3. candle installer/Product.wxs -out build\wix\
+    4. light build\wix\Product.wixobj -out FileExplorerPro-Setup-x64.msi
+
+  Le chemin source de l'executable peut etre surcharge avec l'option -dExeSource.
+
+  Raccourci bureau optionnel :
+    msiexec /i FileExplorerPro-Setup-x64.msi INSTALLDESKTOPSHORTCUT=1
+
+  Les donnees utilisateur (%LOCALAPPDATA%\FileExplorerPro) ne sont jamais
+  touchees par cette installation : elles sont separees de INSTALLFOLDER.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+
+  <?ifndef ExeSource ?>
+  <?define ExeSource = "installer\files\FileExplorerPro.exe" ?>
+  <?endif ?>
+
+  <Product Id="*"
+           Name="File Explorer Pro"
+           Language="1033"
+           Version="1.0.0.0"
+           Manufacturer="File Explorer Pro"
+           UpgradeCode="5F2A9C41-7B3E-4D68-9A21-6C8E0F4B7D52">
+
+    <Package InstallerVersion="200"
+             Compressed="yes"
+             InstallScope="perMachine"
+             Platform="x64" />
+
+    <!-- Reservation x64 Uniquement -->
+    <Condition Message="File Explorer Pro necessite Windows x64.">
+      VersionNT64
+    </Condition>
+
+    <MajorUpgrade DowngradeErrorMessage="Une version plus recente de [ProductName] est deja installee." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Raccourci bureau optionnel : msiexec /i ... INSTALLDESKTOPSHORTCUT=1 -->
+    <Property Id="INSTALLDESKTOPSHORTCUT" Value="0" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="File Explorer Pro" />
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="AppProgramsFolder" Name="File Explorer Pro" />
+      </Directory>
+      <Directory Id="DesktopFolder" />
+    </Directory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="MainFiles" Guid="1A2B3C4D-5E6F-4A7B-8C9D-0E1F2A3B4C5D" Win64="yes">
+        <File Id="FileExplorerProExe" Source="$(var.ExeSource)" KeyPath="yes" />
+        <File Id="DefaultSettings" Source="config\settings.json" Name="settings.json" />
+        <File Id="DatabaseSchema" Source="database\schema.sql" Name="schema.sql" />
+      </Component>
+
+      <Directory Id="ResourcesFolder" Name="resources">
+        <Directory Id="ThemesFolder" Name="themes">
+          <Component Id="ThemeFiles" Guid="4D5E6F7A-8B9C-4D0E-1F2A-3B4C5D6E7F80" Win64="yes">
+            <File Id="DarkTheme" Source="resources\themes\dark.theme" KeyPath="yes" />
+            <File Id="LightTheme" Source="resources\themes\light.theme" />
+          </Component>
+        </Directory>
+      </Directory>
+    </DirectoryRef>
+
+    <DirectoryRef Id="AppProgramsFolder">
+      <Component Id="StartMenuShortcut" Guid="2B3C4D5E-6F7A-4B8C-9D0E-1F2A3B4C5D6E" Win64="yes">
+        <Shortcut Id="StartMenuShortcut"
+                  Name="File Explorer Pro"
+                  Description="Explorateur de fichiers File Explorer Pro"
+                  Target="[INSTALLFOLDER]FileExplorerPro.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RemoveFolder Id="RemoveAppProgramsFolder" Directory="AppProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\FileExplorerPro"
+                       Name="startMenuShortcut"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="3C4D5E6F-7A8B-4C9D-0E1F-2A3B4C5D6E7F" Win64="yes">
+        <Condition>INSTALLDESKTOPSHORTCUT = "1"</Condition>
+        <Shortcut Id="DesktopShortcut"
+                  Name="File Explorer Pro"
+                  Description="Explorateur de fichiers File Explorer Pro"
+                  Target="[INSTALLFOLDER]FileExplorerPro.exe"
+                  WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\FileExplorerPro"
+                       Name="desktopShortcut"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="MainFeature" Title="File Explorer Pro" Level="1">
+      <ComponentRef Id="MainFiles" />
+      <ComponentRef Id="ThemeFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+  </Product>
+</Wix>

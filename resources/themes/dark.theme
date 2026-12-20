@@ -1,0 +1,27 @@
+; ==========================================================================
+; File Explorer Pro - theme sombre
+; Fichier de theme au format INI, charge depuis resources\themes\
+; ==========================================================================
+
+[theme]
+name = Sombre
+version = 1.0
+author = File Explorer Pro
+
+[colors]
+background = #1E1E1E
+surface = #252526
+text = #D4D4D4
+text_muted = #858585
+accent = #0E639C
+accent_text = #FFFFFF
+border = #3C3C3C
+selection = #094771
+error = #F14C4C
+success = #89D185
+
+[layout]
+row_height = 24
+font_family = Segoe UI
+font_size = 9
+show_grid = true

@@ -1,0 +1,27 @@
+; ==========================================================================
+; File Explorer Pro - theme clair
+; Fichier de theme au format INI, charge depuis resources\themes\
+; ==========================================================================
+
+[theme]
+name = Clair
+version = 1.0
+author = File Explorer Pro
+
+[colors]
+background = #FFFFFF
+surface = #F3F3F3
+text = #1E1E1E
+text_muted = #6E6E6E
+accent = #0078D4
+accent_text = #FFFFFF
+border = #E0E0E0
+selection = #CDE7F9
+error = #D13438
+success = #107C10
+
+[layout]
+row_height = 24
+font_family = Segoe UI
+font_size = 9
+show_grid = true
