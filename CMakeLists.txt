@@ -56,7 +56,7 @@ if(WIN32)
 endif()
 if(WIN32 AND FEP_BUILD_UI AND MSVC)
     file(GLOB FEP_UI_SOURCES CONFIGURE_DEPENDS src/ui/*.cpp)
-    add_executable(FileExplorerPro src/main.cpp ${FEP_UI_SOURCES})
+    add_executable(FileExplorerPro WIN32 src/main.cpp ${FEP_UI_SOURCES})
     target_include_directories(FileExplorerPro PRIVATE include third_party)
     target_compile_options(FileExplorerPro PRIVATE /W4 /permissive- /EHsc)
     target_link_libraries(FileExplorerPro PRIVATE
