@@ -1360,7 +1360,7 @@ void MainWindow::browse_folder() {
     Microsoft::WRL::ComPtr<IShellItem> item;
     item.Attach(raw_item);
     PWSTR name = nullptr;
-    if (SUCCEEDED(item->GetDisplayName(SIGDN_FILESYSTEMPATH, &name))) {
+    if (SUCCEEDED(item->GetDisplayName(SIGDN_FILESYSPATH, &name))) {
         navigate_to(Path(name));
         CoTaskMemFree(name);
     }
@@ -1632,7 +1632,7 @@ void MainWindow::show_content_menu(const POINT& screen_pos) {
     } else {
         AppendMenuW(menu, MF_STRING, IDM_VIEW_REFRESH, L"Actualiser");
     }
-    const UINT command = TrackPopupMenuW(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON,
+    const UINT command = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON,
                                          screen_pos.x, screen_pos.y, 0, hwnd_,
                                          nullptr);
     DestroyMenu(menu);
@@ -1648,7 +1648,7 @@ void MainWindow::show_tab_menu(int tab_index, const POINT& screen_pos) {
     AppendMenuW(menu, MF_STRING, IDM_TAB_RENAME, L"Renommer l'onglet");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, IDM_TAB_CLOSE, L"Fermer l'onglet");
-    const UINT command = TrackPopupMenuW(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON,
+    const UINT command = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON,
                                          screen_pos.x, screen_pos.y, 0, hwnd_,
                                          nullptr);
     DestroyMenu(menu);
@@ -1663,7 +1663,7 @@ void MainWindow::show_favorites_menu(int fav_index, const POINT& screen_pos) {
     AppendMenuW(menu, MF_STRING, IDM_FAV_OPEN, L"Ouvrir");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, IDM_FAV_REMOVE, L"Retirer des favoris");
-    const UINT command = TrackPopupMenuW(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON,
+    const UINT command = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON,
                                          screen_pos.x, screen_pos.y, 0, hwnd_,
                                          nullptr);
     DestroyMenu(menu);

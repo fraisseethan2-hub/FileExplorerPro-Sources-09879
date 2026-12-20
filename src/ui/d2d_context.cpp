@@ -129,10 +129,8 @@ IDWriteTextFormat* D2DContext::text_format(float size, int weight) {
         return nullptr;
     }
     // Single-line ellipsis; multi-line layouts are created separately.
-    const DWRITE_TEXT_TRIMMING trimming = {
-        DWRITE_TEXT_TRIMMING_GRANULARITY_CHARACTER,
-        DWRITE_TEXT_TRIMMING_GRANULARITY_NONE,
-        DWRITE_TEXT_TRIMMING_OPTIONS_NONE};
+    const DWRITE_TRIMMING trimming = {
+        DWRITE_TRIMMING_GRANULARITY_CHARACTER, 0, 0};
     format->SetTrimming(&trimming, nullptr);
     format->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
 
